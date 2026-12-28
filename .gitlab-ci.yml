@@ -7,29 +7,30 @@ include:
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
   - template: Jobs/Secret-Detection.gitlab-ci.yml
 
-.poetry-base:
+.uv-base:
   image: musicscience37/sphinx-doxygen
   variables:
-    POETRY_PYTHON_VERSION: "3.13"
-    POETRY_CACHE_DIR: ${CI_PROJECT_DIR}/.poetry-cache
+    UV_PYTHON: "3.13"
+    UV_CACHE_DIR: ${CI_PROJECT_DIR}/.uv-cache
+    UV_LINK_MODE: copy
   before_script:
-    - poetry config virtualenvs.in-project true
-    - poetry env use ${POETRY_PYTHON_VERSION}
-    - poetry install --sync
+    - uv sync --locked
+  after_script:
+    - uv cache prune --ci
   cache:
     key:
-      prefix: poetry-linux-${POETRY_PYTHON_VERSION}
+      prefix: uv-linux-${UV_PYTHON}
       files:
-        - poetry.lock
+        - uv.lock
     paths:
-      - .poetry-cache
+      - .uv-cache
 
 pre-commit:
-  extends: .poetry-base
+  extends: .uv-base
   stage: test
   needs: []
   script:
-    - poetry run pre-commit run --all-files
+    - uv run pre-commit run --all-files
 
 spell check:
   stage: test
@@ -53,7 +54,7 @@ spell check:
   interruptible: true
 
 build docs:
-  extends: .poetry-base
+  extends: .uv-base
   stage: test
   needs: []
   rules:
@@ -65,13 +66,13 @@ build docs:
         PROJECT_VERSION: $CI_COMMIT_SHORT_SHA
   parallel:
     matrix:
-      - POETRY_PYTHON_VERSION:
+      - UV_PYTHON:
           - "3.12"
           - "3.13"
           - "3.14"
   script:
     - bash ./docs/cpp_example/generate_doxygen_xml.sh
-    - poetry run sphinx-build -b html -W -q -D release=$PROJECT_VERSION
+    - uv run sphinx-build -b html -W -q -D release=$PROJECT_VERSION
       docs/source docs/build
   artifacts:
     paths:
@@ -91,7 +92,7 @@ pages:
       - public
 
 publish-package:
-  extends: .poetry-base
+  extends: .uv-base
   needs:
     - "build docs: [3.12]"
     - "build docs: [3.13]"
@@ -99,10 +100,11 @@ publish-package:
   stage: deploy
   rules:
     - if: $CI_COMMIT_TAG =~ /^v/
+  variables:
+    UV_PUBLISH_TOKEN: ${PYPI_TOKEN}
   script:
-    - poetry build
-    - poetry config pypi-token.pypi ${PYPI_TOKEN}
-    - poetry publish
+    - uv build
+    - uv publish
 
 release:
   image: registry.gitlab.com/gitlab-org/release-cli:latest
