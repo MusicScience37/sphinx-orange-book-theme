@@ -27,6 +27,6 @@
   },
   "cSpell.enableFiletypes": ["bibtex", "shellscript", "toml"],
   "restructuredtext.pythonRecommendation.disabled": true,
-  "python-envs.defaultEnvManager": "ms-python.python:poetry",
-  "python-envs.defaultPackageManager": "ms-python.python:poetry"
+  "python-envs.defaultEnvManager": "ms-python.python:venv",
+  "python-envs.defaultPackageManager": "ms-python.python:uv"
 }

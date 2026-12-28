@@ -1,6 +1,8 @@
 {
   "build": { "dockerfile": "Dockerfile" },
-  "containerEnv": {},
+  "containerEnv": {
+    "UV_LINK_MODE": "copy"
+  },
   "customizations": {
     "vscode": {
       "extensions": [
