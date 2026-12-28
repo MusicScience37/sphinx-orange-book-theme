@@ -87,7 +87,7 @@ def to_gray(origin: str) -> tuple[float, float, float]:
 ORIGINAL_COLOR_MAP = {
     "primary": rgb_code_to_lch("#E08340"),  # oklch(0.7, 0.14, 0.15)
     "secondary": rgb_code_to_lch("#6E8C35"),  # oklch(0.6, 0.12, 0.35)
-    "accent": rgb_code_to_lch("#2BB2BB"),  # oklch(0.7, 0.11, 0.56)
+    "accent": rgb_code_to_lch("#05B2C6"),  # oklch(0.7, 0.12, 0.58)
     "gray": to_gray("#E08340"),
     "info": rgb_code_to_lch("#6E8C35"),
     "warning": rgb_code_to_lch("#F0C403"),
